@@ -1,0 +1,39 @@
+name: Build Highway Rider 3D APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Project
+        run: unzip Highway_Rider_3D_Android_Project.zip -d extracted
+
+      - name: Build APK
+        working-directory: extracted
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Highway-Rider-3D-APK
+          path: extracted/app/build/outputs/apk/debug/app-debug.apk
